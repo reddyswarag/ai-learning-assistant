@@ -1,10 +1,17 @@
-from sentence_transformers import SentenceTransformer
+from retrieval import hybrid_search
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+query = "What is linear regression?"
 
-text = "Linear regression predicts continuous numerical values."
+results = hybrid_search(query)
 
-embedding = model.encode(text)
+for result in results:
+    print("Source:", result["source"])
+    print("Page:", result["page"])
+    print("Score:", result["score"])
+    print("Content:", result["content"][:200])
+    print("-" * 60)
 
-print("Embedding dimensions:", len(embedding))
-print("First 10 values:", embedding[:10])
+assert len(results) == 5
+assert len({r["chunk_id"] for r in results}) == 5
+
+print("Hybrid search test passed.")
