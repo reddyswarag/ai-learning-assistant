@@ -1,0 +1,47 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+# Course materials and extracted data
+docs/
+data/
+*.pdf
+*.jsonl
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database files and backups
+*.db
+*.sqlite3
+*.sql.dump
+*.dump
+
+# Model files and caches
+models/
+.cache/
+*.safetensors
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+
+# Logs
+*.log
