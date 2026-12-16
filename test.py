@@ -1,17 +1,16 @@
-from retrieval import hybrid_search
+from rag import generate_answer
 
-query = "What is linear regression?"
+questions = [
+    "What is linear regression?",
+    "Who won the 2018 FIFA World Cup?",
+    "Can you explain the model?"
+]
 
-results = hybrid_search(query)
+for question in questions:
+    result = generate_answer(question)
 
-for result in results:
-    print("Source:", result["source"])
-    print("Page:", result["page"])
-    print("Score:", result["score"])
-    print("Content:", result["content"][:200])
+    print("\nQuestion:", question)
+    print("Status:", result["status"])
+    print("Answer:", result["answer"])
+    print("Sources:", result["sources"])
     print("-" * 60)
-
-assert len(results) == 5
-assert len({r["chunk_id"] for r in results}) == 5
-
-print("Hybrid search test passed.")

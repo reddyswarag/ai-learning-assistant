@@ -14,28 +14,28 @@ def hybrid_search(query, top_k=5):
     with psycopg.connect("dbname=ai_learning_assistant") as conn:
         register_vector(conn)
 
-        # Semantic search
         semantic_results = conn.execute("""
-            SELECT chunk_id, source, page, content
+            SELECT chunk_id, source, page, content,
+                   1 - (embedding <=> %s) AS similarity
             FROM document_chunks
             WHERE embedding IS NOT NULL
-            ORDER BY embedding <=> %s
+            ORDER BY similarity DESC
             LIMIT 20
         """, (query_embedding,)).fetchall()
 
-        # Keyword search
         keyword_results = conn.execute("""
-            SELECT chunk_id, source, page, content
+            SELECT chunk_id, source, page, content,
+                   1 - (embedding <=> %s) AS similarity
             FROM document_chunks
-            WHERE search_vector @@ plainto_tsquery('english', %s)
+            WHERE embedding IS NOT NULL
+            AND search_vector @@ plainto_tsquery('english', %s)
             ORDER BY ts_rank(
                 search_vector,
                 plainto_tsquery('english', %s)
             ) DESC
             LIMIT 20
-        """, (query, query)).fetchall()
+        """, (query_embedding, query, query)).fetchall()
 
-    # Reciprocal Rank Fusion
     scores = {}
     documents = {}
 
@@ -47,7 +47,8 @@ def hybrid_search(query, top_k=5):
                 "chunk_id": chunk_id,
                 "source": row[1],
                 "page": row[2],
-                "content": row[3]
+                "content": row[3],
+                "similarity": float(row[4])
             }
 
             scores[chunk_id] = (
